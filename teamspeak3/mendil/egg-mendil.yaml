@@ -1,0 +1,229 @@
+_comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
+meta:
+  version: PLCN_v3
+  update_url: 'https://raw.githubusercontent.com/pelican-eggs/chatbots/refs/heads/main/teamspeak3/mendil/egg-mendil.yaml'
+exported_at: '2026-12-01T15:00:00+00:00'
+name: Mendil
+author: '30628206+ulaski@users.noreply.github.com'
+uuid: 835f16b7-0986-407b-ae93-60bd555d69a3
+description: 'Mendil: a music bot for TeamSpeak 3 and 6 servers. People type !play with a song, a YouTube link or a Spotify link in the channel chat, and Mendil plays it in the voice channel. Queue, internet radio, admin and listener roles, and a web panel on this server''s port. Docs: https://ulaski.github.io/mendil/guides/pterodactyl/'
+image: null
+tags: {  }
+features: {  }
+docker_images:
+  Node.js 26: 'ghcr.io/parkervcp/yolks:nodejs_26'
+  Node.js 24: 'ghcr.io/parkervcp/yolks:nodejs_24'
+file_denylist: {  }
+startup_commands:
+  Default: 'PATH=/home/container/bin:$PATH node src/index.js'
+config:
+  files: {  }
+  startup:
+    done: connected to server
+  logs: {  }
+  stop: '^C'
+scripts:
+  installation:
+    script: |-
+      #!/bin/bash
+      ## Mendil egg: installs Mendil (https://github.com/ulaski/mendil) and a standalone yt-dlp
+      ## into the server folder. Reinstalling keeps the bot's identity, saved queue and settings
+      ## (.ts3client) and the song cache (cache).
+      set -e
+
+      apt-get update -qq
+      apt-get install -y -qq --no-install-recommends curl ca-certificates > /dev/null
+
+      mkdir -p /mnt/server
+      cd /mnt/server
+
+      if [ -z "${VERSION}" ] || [ "${VERSION}" = "latest" ]; then
+          TAG=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/ulaski/mendil/releases/latest)
+          TAG=${TAG##*/}
+      else
+          TAG="v${VERSION#v}"
+      fi
+
+      echo "Installing Mendil ${TAG}..."
+      rm -rf src node_modules bin
+      curl -fsSL "https://github.com/ulaski/mendil/archive/refs/tags/${TAG}.tar.gz" | tar -xz --strip-components=1
+      rm -rf .github docker docs examples site test .dockerignore .env.example Dockerfile docker-compose.yml ca_profile.xml
+      npm ci --omit=dev --no-audit --no-fund
+
+      echo "Installing yt-dlp..."
+      mkdir -p bin
+      curl -fsSL -o bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp
+      chmod 755 bin/yt-dlp
+
+      echo "Mendil ${TAG} is installed. Set the TeamSpeak server address and start the server."
+    container: 'node:24-bookworm-slim'
+    entrypoint: bash
+variables:
+  -
+    name: TeamSpeak server
+    description: 'Address of your TeamSpeak server: host name, IP or host:port. It must be reachable from this node.'
+    env_variable: TS3_HOST
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - 'max:255'
+    sort: 1
+  -
+    name: TeamSpeak voice port
+    description: Voice port of the TeamSpeak server.
+    env_variable: TS3_PORT
+    default_value: '9987'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - 'between:1,65535'
+    sort: 2
+  -
+    name: Server password
+    description: Only if your TeamSpeak server has a password.
+    env_variable: TS3_SERVER_PASSWORD
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:255'
+    sort: 3
+  -
+    name: Channel
+    description: 'Channel to join, by name or path (Games/Music). Empty means the default channel.'
+    env_variable: TS3_CHANNEL
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:255'
+    sort: 4
+  -
+    name: Channel password
+    description: Only if that channel has a password.
+    env_variable: TS3_CHANNEL_PASSWORD
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:255'
+    sort: 5
+  -
+    name: Nickname
+    description: 'The bot''s nickname in TeamSpeak.'
+    env_variable: BOT_NICKNAME
+    default_value: Mendil
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - 'max:30'
+    sort: 6
+  -
+    name: Chat language
+    description: en or tr.
+    env_variable: BOT_LANGUAGE
+    default_value: en
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - 'in:en,tr'
+    sort: 7
+  -
+    name: Admin unique IDs
+    description: 'Comma-separated TeamSpeak unique IDs of admins (type !whoami in TeamSpeak to see yours). Leave both admin fields empty and everyone is an admin.'
+    env_variable: ADMIN_UIDS
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:2000'
+    sort: 8
+  -
+    name: Admin groups
+    description: Comma-separated server group IDs of admins.
+    env_variable: ADMIN_GROUPS
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:255'
+    sort: 9
+  -
+    name: Web panel password
+    description: 'Admin password for the web panel, which listens on this server''s port. Empty: one is generated on first start and printed in the console.'
+    env_variable: PANEL_PASSWORD
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:255'
+    sort: 10
+  -
+    name: Radio stations
+    description: 'Internet radio for when the queue is empty, as name=stream address, comma-separated.'
+    env_variable: RADIO_STATIONS
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:2000'
+    sort: 11
+  -
+    name: Radio station
+    description: A station name or stream address that plays whenever the queue is empty.
+    env_variable: RADIO
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:255'
+    sort: 12
+  -
+    name: Update yt-dlp at runtime
+    description: 'Keeps yt-dlp current in the background, which YouTube playback depends on. A new version is tested first and rolled back if it doesn''t work.'
+    env_variable: YTDLP_AUTO_UPDATE
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - 'in:true,false'
+    sort: 13
+  -
+    name: Mendil version
+    description: 'Release to install, such as 0.7.4, or latest. Needs 0.7.4 or newer. Reinstall the server to change it.'
+    env_variable: VERSION
+    default_value: latest
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - 'max:20'
+    sort: 14
