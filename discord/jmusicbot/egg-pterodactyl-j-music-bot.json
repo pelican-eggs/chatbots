@@ -1,61 +1,41 @@
 {
     "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
     "meta": {
-        "update_url": null,
-        "version": "PTDL_v2"
+        "version": "PTDL_v2",
+        "update_url": null
     },
-    "exported_at": "2024-06-01T19:44:14+00:00",
+    "exported_at": "2026-12-01T21:28:35+00:00",
     "name": "JMusicBot",
     "author": "parker@parkervcp.com",
     "description": "A Discord music bot that's easy to set up and run yourself!",
-    "features": null,
+    "features": [],
     "docker_images": {
-        "ghcr.io/pterodactyl/yolks:java_17": "ghcr.io/pterodactyl/yolks:java_17"
+        "ghcr.io\/pelican-eggs\/yolks:java_25": "ghcr.io\/pelican-eggs\/yolks:java_25"
     },
     "file_denylist": [],
     "startup": "java -Dnogui=true -jar JMusicBot.jar",
     "config": {
-        "files": "{\r\n    \"config.txt\": {\r\n        \"parser\": \"file\",\r\n        \"find\": {\r\n            \"token =\": \"token = \\\"{{server.build.env.BOT_TOKEN}}\\\"\",\r\n            \"owner =\": \"owner = {{server.build.env.BOT_OWNER}}\",\r\n            \"prefix =\": \"prefix = \\\"{{server.build.env.BOT_PREFIX}}\\\"\",\r\n            \"game =\": \"game = \\\"{{server.build.env.BOT_GAME}}\\\"\",\r\n            \"status =\": \"status = {{server.build.env.BOT_STATUS}}\",\r\n            \"songinstatus =\": \"songinstatus = {{server.build.env.BOT_SONG_STATUS}}\",\r\n            \"altprefix =\": \"altprefix = \\\"{{server.build.env.BOT_ALT_PREFIX}}\\\"\",\r\n            \"npimages =\": \"npimages = {{server.build.env.BOT_NPIMAGES}}\",\r\n            \"stayinchannel =\": \"stayinchannel = {{server.build.env.BOT_STAY_IN_CHANNEL}}\",\r\n            \"maxtime =\": \"maxtime = {{server.build.env.BOT_MAXTIME}}\",\r\n            \"alonetimeuntilstop =\": \"alonetimeuntilstop = {{server.build.env.BOT_ALONE_TIME}}\"\r\n        }\r\n    }\r\n}",
+        "files": "{\n    \"config.txt\": {\n        \"parser\": \"file\",\n        \"find\": {\n            \"discord.token =\": \"discord.token = \\\"{{server.build.env.BOT_TOKEN}}\\\"\",\n            \"discord.owner =\": \"discord.owner = {{server.build.env.BOT_OWNER}}\",\n            \"commands.prefix =\": \"commands.prefix = \\\"{{server.build.env.BOT_PREFIX}}\\\"\",\n            \"presence.game =\": \"presence.game = \\\"{{server.build.env.BOT_GAME}}\\\"\",\n            \"presence.status =\": \"presence.status = {{server.build.env.BOT_STATUS}}\",\n            \"presence.songInStatus =\": \"presence.songInStatus = {{server.build.env.BOT_SONG_STATUS}}\",\n            \"commands.altPrefix =\": \"commands.altPrefix = \\\"{{server.build.env.BOT_ALT_PREFIX}}\\\"\",\n            \"nowPlaying.images =\": \"nowPlaying.images = {{server.build.env.BOT_NPIMAGES}}\",\n            \"voice.stayInChannel =\": \"voice.stayInChannel = {{server.build.env.BOT_STAY_IN_CHANNEL}}\",\n            \"playback.maxTrackSeconds =\": \"playback.maxTrackSeconds = {{server.build.env.BOT_MAXTIME}}\",\n            \"voice.aloneTimeUntilStopSeconds =\": \"voice.aloneTimeUntilStopSeconds = {{server.build.env.BOT_ALONE_TIME}}\"\n        }\n    }\n}",
+        "startup": "{\n    \"done\": \"Finished Loading\"\n}",
         "logs": "{}",
-        "startup": "{\r\n    \"done\": \"Finished Loading\"\r\n}",
         "stop": "^C"
     },
     "scripts": {
         "installation": {
-            "container": "ghcr.io/parkervcp/installers:debian",
-            "entrypoint": "/bin/bash",
-            "script": "#!/bin/bash\r\n\r\napt update\r\napt install -y jq curl\r\n\r\nCONFIG_LINK=\"https://raw.githubusercontent.com/parkervcp/eggs/master/bots/discord/jmusicbot/config.txt\"\r\nPLAYLIST_LINK=\"https://raw.githubusercontent.com/parkervcp/eggs/master/bots/discord/jmusicbot/example_playlist.txt\"\r\n\r\n\r\nif [ -z \"${GITHUB_USER}\" ] \u0026\u0026 [ -z \"${GITHUB_OAUTH_TOKEN}\" ] ; then\r\n    echo -e \"using anon api call\"\r\nelse\r\n    echo -e \"user and oauth token set\"\r\n    alias curl='curl -u ${GITHUB_USER}:${GITHUB_OAUTH_TOKEN} '\r\nfi\r\n\r\n## get release info and download links\r\nLATEST_JSON=$(curl --silent \"https://api.github.com/repos/jagrosh/MusicBot/releases/latest\")\r\nRELEASES=$(curl --silent \"https://api.github.com/repos/jagrosh/MusicBot/releases\")\r\nMATCH=JMusicBot\r\n\r\nif [ -z \"${VERSION}\" ] || [ \"${VERSION}\" == \"latest\" ]; then\r\n    DOWNLOAD_URL=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url | grep -i ${MATCH})\r\nelse\r\n    VERSION_CHECK=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .tag_name')\r\n    if [ \"${VERSION}\" == \"${VERSION_CHECK}\" ]; then\r\n        DOWNLOAD_URL=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .assets[].browser_download_url' | grep -i ${MATCH})\r\n    else\r\n        echo -e \"defaulting to latest release\"\r\n        DOWNLOAD_URL=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url)\r\n    fi\r\nfi\r\n\r\n## JMusicBot Setup\r\n[ ! -d /mnt/server ] \u0026\u0026 mkdir /mnt/server\r\ncd /mnt/server\r\necho -e \"\\nInstalling/Updating JMusicBot...\\n\"\r\n\r\nif [ -f JMusicBot.jar ]; then\r\n    echo -e \"Updating JMusicBot.jar to latest version...\"\r\n    echo -e '\\t(Old version can be found at \"JMusicBot.jar-old\")'\r\n    mv -f JMusicBot.jar JMusicBot.jar-old\r\nfi\r\n\r\necho -e \"Running: curl -sSLo JMusicBot.jar ${DOWNLOAD_URL}\\n\"\r\ncurl -sSLo JMusicBot.jar ${DOWNLOAD_URL}\r\n\r\nif [ -f config.txt ]; then\r\n    echo -e \"Updating config.txt to latest version...\"\r\n    echo -e '\\t(Old version can be found at \"config.txt-old\")'\r\n    mv -f config.txt config.txt-old\r\nfi\r\necho -e \"Running: curl -sSLo config.txt ${CONFIG_LINK}\\n\"\r\ncurl -sSLo config.txt ${CONFIG_LINK}\r\n\r\n[ ! -d Playlists ] \u0026\u0026 mkdir Playlists\r\ncd Playlists\r\nif [ -f example_playlist.txt ]; then\r\n    echo -e \"example_playlist.txt already exists. Skipping default download.\"\r\nelse\r\n    echo -e \"example_playlist.txt not found. Downloading default example_playlist...\"\r\n    echo -e \"Running: curl -sSLo example_playlist.txt ${PLAYLIST_LINK}\"\r\n    curl -sSLo example_playlist.txt ${PLAYLIST_LINK}\r\nfi\r\n\r\necho -e \"\\nJMusicBot Successfully Installed!\""
+            "script": "#!\/bin\/bash\n\napt update\napt install -y jq curl\n\nCONFIG_LINK=\"https:\/\/raw.githubusercontent.com\/pelican-eggs\/chatbots\/refs\/heads\/main\/discord\/jmusicbot\/config.txt\"\nPLAYLIST_LINK=\"https:\/\/raw.githubusercontent.com\/pelican-eggs\/chatbots\/refs\/heads\/main\/discord\/jmusicbot\/example_playlist.txt\"\n\n\nif [ -z \"${GITHUB_USER}\" ] && [ -z \"${GITHUB_OAUTH_TOKEN}\" ] ; then\n    echo -e \"using anon api call\"\nelse\n    echo -e \"user and oauth token set\"\n    alias curl='curl -u ${GITHUB_USER}:${GITHUB_OAUTH_TOKEN} '\nfi\n\n## get release info and download links\nLATEST_JSON=$(curl --silent \"https:\/\/api.github.com\/repos\/arif-banai\/MusicBot\/releases\/latest\")\nRELEASES=$(curl --silent \"https:\/\/api.github.com\/repos\/arif-banai\/MusicBot\/releases\")\nMATCH=JMusicBot\n\nif [ -z \"${VERSION}\" ] || [ \"${VERSION}\" == \"latest\" ]; then\n    DOWNLOAD_URL=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url | grep -i ${MATCH})\nelse\n    VERSION_CHECK=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .tag_name')\n    if [ \"${VERSION}\" == \"${VERSION_CHECK}\" ]; then\n        DOWNLOAD_URL=$(echo ${RELEASES} | jq -r --arg VERSION \"${VERSION}\" '.[] | select(.tag_name==$VERSION) | .assets[].browser_download_url' | grep -i ${MATCH})\n    else\n        echo -e \"defaulting to latest release\"\n        DOWNLOAD_URL=$(echo ${LATEST_JSON} | jq .assets | jq -r .[].browser_download_url)\n    fi\nfi\n\n## JMusicBot Setup\n[ ! -d \/mnt\/server ] && mkdir \/mnt\/server\ncd \/mnt\/server\necho -e \"\nInstalling\/Updating JMusicBot...\n\"\n\nif [ -f JMusicBot.jar ]; then\n    echo -e \"Updating JMusicBot.jar to latest version...\"\n    echo -e '\\t(Old version can be found at \"JMusicBot.jar-old\")'\n    mv -f JMusicBot.jar JMusicBot.jar-old\nfi\n\necho -e \"Running: curl -sSLo JMusicBot.jar ${DOWNLOAD_URL}\n\"\ncurl -sSLo JMusicBot.jar ${DOWNLOAD_URL}\n\nif [ -f config.txt ]; then\n    echo -e \"Updating config.txt to latest version...\"\n    echo -e '\\t(Old version can be found at \"config.txt-old\")'\n    mv -f config.txt config.txt-old\nfi\necho -e \"Running: curl -sSLo config.txt ${CONFIG_LINK}\n\"\ncurl -sSLo config.txt ${CONFIG_LINK}\n\n[ ! -d Playlists ] && mkdir Playlists\ncd Playlists\nif [ -f example_playlist.txt ]; then\n    echo -e \"example_playlist.txt already exists. Skipping default download.\"\nelse\n    echo -e \"example_playlist.txt not found. Downloading default example_playlist...\"\n    echo -e \"Running: curl -sSLo example_playlist.txt ${PLAYLIST_LINK}\"\n    curl -sSLo example_playlist.txt ${PLAYLIST_LINK}\nfi\n\necho -e \"\nJMusicBot Successfully Installed!\"",
+            "container": "ghcr.io\/parkervcp\/installers:debian",
+            "entrypoint": "\/bin\/bash"
         }
     },
     "variables": [
         {
-            "name": "[REQUIRED] Discord Bot Token",
-            "description": "The token for your Discord bot. Learn how to obtain a token and configure your bot application properly here: https://jmusicbot.com/getting-a-bot-token/",
-            "env_variable": "BOT_TOKEN",
-            "default_value": "",
+            "name": "Bot Alone Time Until Disconnect",
+            "description": "This sets the amount of seconds the bot will stay alone on a voice channel until it automatically leaves the voice channel and clears the queue. If not set or set to any number less than or equal to zero, the bot won't leave when alone.",
+            "env_variable": "BOT_ALONE_TIME",
+            "default_value": "0",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "required|string",
-            "field_type": "text"
-        },
-        {
-            "name": "[REQUIRED] Bot Owner ID",
-            "description": "This is the Discord User ID of the bot owner. Learn how to obtain this ID here: https://jmusicbot.com/finding-your-user-id/",
-            "env_variable": "BOT_OWNER",
-            "default_value": "Change This To Your Discord User ID",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|digits_between:17,18",
-            "field_type": "text"
-        },
-        {
-            "name": "Bot Prefix",
-            "description": "This sets the prefix for the bot. The prefix is used to control the commands. If you use !, the play command will be !play. If you do not set this, the prefix will be a mention of the bot (@Botname play).",
-            "env_variable": "BOT_PREFIX",
-            "default_value": "@mention",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "nullable|string|max:20",
+            "rules": "required|integer",
             "field_type": "text"
         },
         {
@@ -89,9 +69,29 @@
             "field_type": "text"
         },
         {
-            "name": "Bot Show Song in Status",
-            "description": "If you set this to true, the bot will list the title of the song it is currently playing in its \"Playing\" status. NOTE: This will ONLY work if the bot is playing music on ONE Discord server; if the bot is playing in multiple servers, this will not work!",
-            "env_variable": "BOT_SONG_STATUS",
+            "name": "Bot Max Song Length",
+            "description": "This sets the maximum amount of seconds any track loaded can be. If not set or set to any number less than or equal to zero, there is no maximum time length. This time restriction applies to songs loaded from any source.",
+            "env_variable": "BOT_MAXTIME",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer",
+            "field_type": "text"
+        },
+        {
+            "name": "Bot Prefix",
+            "description": "This sets the prefix for the bot. The prefix is used to control the commands. If you use !, the play command will be !play. If you do not set this, the prefix will be a mention of the bot (@Botname play).",
+            "env_variable": "BOT_PREFIX",
+            "default_value": "@mention",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:20",
+            "field_type": "text"
+        },
+        {
+            "name": "Bot Show Images for \"Now Playing\"",
+            "description": "If set to true, the \"nowplaying\" command will show YouTube thumbnails. NOTE: If you set this to true, the nowplaying boxes will NOT refresh. This is because refreshing the boxes causes the image to be reloaded every time it refreshes.",
+            "env_variable": "BOT_NPIMAGES",
             "default_value": "false",
             "user_viewable": true,
             "user_editable": true,
@@ -99,9 +99,9 @@
             "field_type": "text"
         },
         {
-            "name": "Bot Show Images for \"Now Playing\"",
-            "description": "If set to true, the \"nowplaying\" command will show YouTube thumbnails. NOTE: If you set this to true, the nowplaying boxes will NOT refresh. This is because refreshing the boxes causes the image to be reloaded every time it refreshes.",
-            "env_variable": "BOT_NPIMAGES",
+            "name": "Bot Show Song in Status",
+            "description": "If you set this to true, the bot will list the title of the song it is currently playing in its \"Playing\" status. NOTE: This will ONLY work if the bot is playing music on ONE Discord server; if the bot is playing in multiple servers, this will not work!",
+            "env_variable": "BOT_SONG_STATUS",
             "default_value": "false",
             "user_viewable": true,
             "user_editable": true,
@@ -119,23 +119,23 @@
             "field_type": "text"
         },
         {
-            "name": "Bot Alone Time Until Disconnect",
-            "description": "This sets the amount of seconds the bot will stay alone on a voice channel until it automatically leaves the voice channel and clears the queue. If not set or set to any number less than or equal to zero, the bot won't leave when alone.",
-            "env_variable": "BOT_ALONE_TIME",
-            "default_value": "0",
+            "name": "[REQUIRED] Bot Owner ID",
+            "description": "This is the Discord User ID of the bot owner. Learn how to obtain this ID here: https:\/\/jmusicbot.com\/finding-your-user-id\/",
+            "env_variable": "BOT_OWNER",
+            "default_value": "Change This To Your Discord User ID",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "required|integer",
+            "rules": "required|digits_between:17,20",
             "field_type": "text"
         },
         {
-            "name": "Bot Max Song Length",
-            "description": "This sets the maximum amount of seconds any track loaded can be. If not set or set to any number less than or equal to zero, there is no maximum time length. This time restriction applies to songs loaded from any source.",
-            "env_variable": "BOT_MAXTIME",
-            "default_value": "0",
+            "name": "[REQUIRED] Discord Bot Token",
+            "description": "The token for your Discord bot. Learn how to obtain a token and configure your bot application properly here: https:\/\/jmusicbot.com\/getting-a-bot-token\/",
+            "env_variable": "BOT_TOKEN",
+            "default_value": "",
             "user_viewable": true,
             "user_editable": true,
-            "rules": "required|integer",
+            "rules": "required|string",
             "field_type": "text"
         }
     ]
