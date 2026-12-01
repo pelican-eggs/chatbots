@@ -48,6 +48,14 @@ ___
             <a href="https://github.com/pelican-eggs/chatbots/commits?author=redthirten" title="Codes">💻</a>
             <a href="https://github.com/pelican-eggs/chatbots/commits?author=iamkubi" title="Contributor">💡</a>
         </td>
+        <td align="center">
+            <a href="https://github.com/arif-banai">
+                <img src="https://avatars.githubusercontent.com/u/6625454" width="50px;" alt=""/><br /><sub><b>Arif Banai</b></sub>
+            </a>
+            <br />
+            <a href="https://github.com/pelican-eggs/chatbots/commits?author=arif-banai" title="Codes">💻</a>
+            <a href="https://github.com/pelican-eggs/chatbots/commits?author=arif-banai" title="Contributor">💡</a>
+        </td>
     </tr>
 </table>
 <!-- markdownlint-enable -->
