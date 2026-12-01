@@ -34,7 +34,7 @@ A simple discord/telegram/slack bot that can be hosted on a free service to moni
 
 ### [JMusicBot](jmusicbot)
 
-[jagrosh/MusicBot](https://github.com/jagrosh/MusicBot)
+[arif-banai/MusicBot](https://github.com/arif-banai/MusicBot) (maintained fork of [jagrosh/MusicBot](https://github.com/jagrosh/MusicBot))
 A Discord music bot that's easy to set up and run yourself!
 
 ### [Muse](muse)

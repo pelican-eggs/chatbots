@@ -57,7 +57,9 @@ ___
 
 ## Bot Description & Features
 
-From the developer's [Github](https://github.com/jagrosh/MusicBot):
+This egg installs the maintained version of JMusicBot from [arif-banai/MusicBot](https://github.com/arif-banai/MusicBot), which continues the original by [jagrosh](https://github.com/jagrosh/MusicBot). It needs Java 25, which the egg's image provides. Docs: [arif-banai.github.io/MusicBot](https://arif-banai.github.io/MusicBot/).
+
+From the original project:
 > A Discord music bot that's easy to set up and run yourself!
 
 - Easy to run
@@ -76,6 +78,7 @@ ___
 ## Configuration
 
 - If you can, edit the Startup Variables before starting the bot, because otherwise it will fail to start.
+- `config.txt` lists every setting on its own line (`section.key = value`). Keep all the lines: if one is missing, the bot rewrites the file and the Startup Variables stop applying. Re-installing restores the egg's template (your old file is kept as `config.txt-old`).
 - Most settings found in `config.txt` can be edited via the Startup Variables. Advanced settings not listed can still be edited manually via the File Manager. Available Startup Variables will take precedent over manual edits.
 
 ___

@@ -11,7 +11,7 @@ image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAAAX
 tags: {  }
 features: {  }
 docker_images:
-  'ghcr.io/pterodactyl/yolks:java_17': 'ghcr.io/pterodactyl/yolks:java_17'
+  'ghcr.io/pterodactyl/yolks:java_25': 'ghcr.io/pterodactyl/yolks:java_25'
 file_denylist: {  }
 startup_commands:
   Default: 'java -Dnogui=true -jar JMusicBot.jar'
@@ -20,17 +20,17 @@ config:
     config.txt:
       parser: file
       find:
-        'token =': 'token = "{{server.environment.BOT_TOKEN}}"'
-        'owner =': 'owner = {{server.environment.BOT_OWNER}}'
-        'prefix =': 'prefix = "{{server.environment.BOT_PREFIX}}"'
-        'game =': 'game = "{{server.environment.BOT_GAME}}"'
-        'status =': 'status = {{server.environment.BOT_STATUS}}'
-        'songinstatus =': 'songinstatus = {{server.environment.BOT_SONG_STATUS}}'
-        'altprefix =': 'altprefix = "{{server.environment.BOT_ALT_PREFIX}}"'
-        'npimages =': 'npimages = {{server.environment.BOT_NPIMAGES}}'
-        'stayinchannel =': 'stayinchannel = {{server.environment.BOT_STAY_IN_CHANNEL}}'
-        'maxtime =': 'maxtime = {{server.environment.BOT_MAXTIME}}'
-        'alonetimeuntilstop =': 'alonetimeuntilstop = {{server.environment.BOT_ALONE_TIME}}'
+        'discord.token =': 'discord.token = "{{server.environment.BOT_TOKEN}}"'
+        'discord.owner =': 'discord.owner = {{server.environment.BOT_OWNER}}'
+        'commands.prefix =': 'commands.prefix = "{{server.environment.BOT_PREFIX}}"'
+        'presence.game =': 'presence.game = "{{server.environment.BOT_GAME}}"'
+        'presence.status =': 'presence.status = {{server.environment.BOT_STATUS}}'
+        'presence.songInStatus =': 'presence.songInStatus = {{server.environment.BOT_SONG_STATUS}}'
+        'commands.altPrefix =': 'commands.altPrefix = "{{server.environment.BOT_ALT_PREFIX}}"'
+        'nowPlaying.images =': 'nowPlaying.images = {{server.environment.BOT_NPIMAGES}}'
+        'voice.stayInChannel =': 'voice.stayInChannel = {{server.environment.BOT_STAY_IN_CHANNEL}}'
+        'playback.maxTrackSeconds =': 'playback.maxTrackSeconds = {{server.environment.BOT_MAXTIME}}'
+        'voice.aloneTimeUntilStopSeconds =': 'voice.aloneTimeUntilStopSeconds = {{server.environment.BOT_ALONE_TIME}}'
   startup:
     done: 'Finished Loading'
   logs: {  }
@@ -43,8 +43,8 @@ scripts:
       apt update
       apt install -y jq curl
 
-      CONFIG_LINK="https://raw.githubusercontent.com/parkervcp/eggs/master/bots/discord/jmusicbot/config.txt"
-      PLAYLIST_LINK="https://raw.githubusercontent.com/parkervcp/eggs/master/bots/discord/jmusicbot/example_playlist.txt"
+      CONFIG_LINK="https://raw.githubusercontent.com/pelican-eggs/chatbots/refs/heads/main/discord/jmusicbot/config.txt"
+      PLAYLIST_LINK="https://raw.githubusercontent.com/pelican-eggs/chatbots/refs/heads/main/discord/jmusicbot/example_playlist.txt"
 
 
       if [ -z "${GITHUB_USER}" ] && [ -z "${GITHUB_OAUTH_TOKEN}" ] ; then
@@ -55,8 +55,8 @@ scripts:
       fi
 
       ## get release info and download links
-      LATEST_JSON=$(curl --silent "https://api.github.com/repos/jagrosh/MusicBot/releases/latest")
-      RELEASES=$(curl --silent "https://api.github.com/repos/jagrosh/MusicBot/releases")
+      LATEST_JSON=$(curl --silent "https://api.github.com/repos/arif-banai/MusicBot/releases/latest")
+      RELEASES=$(curl --silent "https://api.github.com/repos/arif-banai/MusicBot/releases")
       MATCH=JMusicBot
 
       if [ -z "${VERSION}" ] || [ "${VERSION}" == "latest" ]; then
@@ -253,7 +253,7 @@ variables:
     user_editable: true
     rules:
       - required
-      - 'digits_between:17,18'
+      - 'digits_between:17,20'
     sort: 10
   -
     name: '[REQUIRED] Discord Bot Token'
