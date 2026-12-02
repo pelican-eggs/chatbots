@@ -11,8 +11,8 @@ image: null
 tags: {  }
 features: {  }
 docker_images:
-  Node.js 26: 'ghcr.io/parkervcp/yolks:nodejs_26'
-  Node.js 24: 'ghcr.io/parkervcp/yolks:nodejs_24'
+  Node.js 26: 'ghcr.io/pelican-eggs/yolks:nodejs_26'
+  Node.js 24: 'ghcr.io/pelican-eggs/yolks:nodejs_24'
 file_denylist: {  }
 startup_commands:
   Default: 'PATH=/home/container/bin:$PATH node src/index.js'
@@ -57,7 +57,7 @@ scripts:
 
       echo "Mendil ${TAG} is installed. Set the TeamSpeak server address and start the server."
     container: 'node:24-bookworm-slim'
-    entrypoint: bash
+    entrypoint: /bin/bash
 variables:
   -
     name: TeamSpeak server
